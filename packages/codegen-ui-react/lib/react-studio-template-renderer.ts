@@ -59,6 +59,7 @@ import ts, {
   ObjectLiteralExpression,
   CallExpression,
   LiteralExpression,
+  PrefixUnaryExpression,
   BooleanLiteral,
   addSyntheticLeadingComment,
   JsxSelfClosingElement,
@@ -124,6 +125,7 @@ import {
 import { addUseEffectWrapper } from './utils/generate-react-hooks';
 import { ActionType, getGraphqlCallExpression, getGraphqlQueryForModel, isGraphqlConfig } from './utils/graphql';
 import { AMPLIFY_JS_V5, AMPLIFY_JS_V6 } from './utils/constants';
+import { buildNumericLiteral } from './utils/numeric-literal';
 import { getAmplifyJSVersionToRender } from './helpers/amplify-js-versioning';
 import { overrideTypesString } from './utils-file-functions';
 import { buildIdentifierOrStringLiteral, safeIdentifierEntries } from './utils/identifiers';
@@ -2374,13 +2376,13 @@ export abstract class ReactStudioTemplateRenderer extends StudioTemplateRenderer
 
   private getDefaultValue(
     binding: StudioComponentSimplePropertyBinding,
-  ): LiteralExpression | BooleanLiteral | undefined {
+  ): LiteralExpression | BooleanLiteral | PrefixUnaryExpression | undefined {
     if (binding.defaultValue !== undefined) {
       switch (binding.type) {
         case 'String':
           return factory.createStringLiteral(binding.defaultValue);
         case 'Number':
-          return factory.createNumericLiteral(binding.defaultValue);
+          return buildNumericLiteral(binding.defaultValue, 'defaultValue');
         case 'Boolean':
           return JSON.parse(binding.defaultValue) ? factory.createTrue() : factory.createFalse();
         default:
