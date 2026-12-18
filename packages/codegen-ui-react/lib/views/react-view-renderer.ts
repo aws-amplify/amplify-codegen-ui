@@ -67,7 +67,7 @@ import {
   needsFormatter,
 } from '../react-table-renderer-helper';
 import { overrideTypesString } from '../utils-file-functions';
-import { buildIdentifierOrStringLiteral } from '../utils/identifiers';
+import { assertSimpleIdentifier, buildIdentifierOrStringLiteral } from '../utils/identifiers';
 
 export abstract class ReactViewTemplateRenderer extends StudioTemplateRenderer<
   string,
@@ -100,6 +100,11 @@ export abstract class ReactViewTemplateRenderer extends StudioTemplateRenderer<
     };
     // the super class creates a component aka form which is what we pass in this extended implmentation
     this.fileName = `${this.component.name}.${scriptKindToFileExtension(this.renderConfig.script)}`;
+
+    // The model name is used as an import name, a type name and in variable names.
+    if (component.dataSource?.type === 'DataStore' && component.dataSource.model) {
+      assertSimpleIdentifier(component.dataSource.model, 'dataSource.model');
+    }
 
     switch (component.viewConfiguration.type) {
       case 'Table':

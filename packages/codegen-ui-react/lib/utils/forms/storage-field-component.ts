@@ -29,6 +29,7 @@ import { propertyToExpression } from '../../react-component-render-helper';
 import { STORAGE_FILE_ALGO_TYPE, STORAGE_FILE_KEY } from '../constants';
 import { lowerCaseFirst } from '../../helpers';
 import { ImportValue } from '../../imports';
+import { IDENTIFIER_PATH_RE } from '../identifiers';
 
 const fieldKeys = new Set<keyof FormDefinitionStorageFieldElement['props']>([
   'label',
@@ -345,18 +346,23 @@ export const renderStorageFieldComponent = (
             factory.createIdentifier(componentName),
           );
 
+    // Field names that are not identifier paths are read with element access, like errorKey above.
+    const recordFieldAccess = IDENTIFIER_PATH_RE.test(componentName)
+      ? factory.createPropertyAccessExpression(
+          factory.createIdentifier(lowerCaseDataTypeNameRecord),
+          factory.createIdentifier(componentName),
+        )
+      : factory.createElementAccessExpression(
+          factory.createIdentifier(lowerCaseDataTypeNameRecord),
+          factory.createStringLiteral(componentName),
+        );
+
     if (componentMetadata.formMetadata.formActionType === 'update') {
       const defaultFileExpression: JsxExpression = fieldConfigs[component.name].isArray
         ? factory.createJsxExpression(
             undefined,
             factory.createCallExpression(
-              factory.createPropertyAccessExpression(
-                factory.createPropertyAccessExpression(
-                  factory.createIdentifier(lowerCaseDataTypeNameRecord),
-                  factory.createIdentifier(componentName),
-                ),
-                factory.createIdentifier('map'),
-              ),
+              factory.createPropertyAccessExpression(recordFieldAccess, factory.createIdentifier('map')),
               undefined,
               [
                 factory.createParenthesizedExpression(
@@ -397,15 +403,7 @@ export const renderStorageFieldComponent = (
             factory.createArrayLiteralExpression(
               [
                 factory.createObjectLiteralExpression(
-                  [
-                    factory.createPropertyAssignment(
-                      factory.createIdentifier('key'),
-                      factory.createPropertyAccessExpression(
-                        factory.createIdentifier(lowerCaseDataTypeNameRecord),
-                        factory.createIdentifier(componentName),
-                      ),
-                    ),
-                  ],
+                  [factory.createPropertyAssignment(factory.createIdentifier('key'), recordFieldAccess)],
                   false,
                 ),
               ],

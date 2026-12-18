@@ -65,6 +65,17 @@ export const assertIdentifierPath = (value: string, context: string): string => 
 };
 
 /**
+ * Validates a schema-supplied name that is emitted as a simple identifier, such as
+ * an import name or a type name, where neither a dot-path nor a literal form fits.
+ */
+export const assertSimpleIdentifier = (value: string, context: string): string => {
+  if (typeof value !== 'string' || !SIMPLE_JS_IDENTIFIER_RE.test(value)) {
+    throw new InvalidInputError(`${context} is not a valid identifier: ${JSON.stringify(value)}`);
+  }
+  return value;
+};
+
+/**
  * Enumerates a schema-supplied record whose keys are emitted as generated
  * variable, parameter, or prop identifiers, dropping keys that are not valid JS
  * identifiers.
