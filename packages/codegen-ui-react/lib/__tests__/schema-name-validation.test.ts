@@ -46,10 +46,10 @@ const renameField = (form: any, from: string, to: string) => {
   return { ...form, fields: Object.fromEntries(entries) };
 };
 
-const renderUpdateForm = (form: StudioForm): string =>
+const renderUpdateForm = (form: StudioForm, dataSchema = getGenericFromDataStore(load('datastore/product'))): string =>
   new StudioTemplateRendererFactory(
     (c: StudioForm) =>
-      new AmplifyFormRenderer(c, getGenericFromDataStore(load('datastore/product')), defaultCLIRenderConfig, {
+      new AmplifyFormRenderer(c, dataSchema, defaultCLIRenderConfig, {
         isNonModelSupported: true,
         isRelationshipSupported: true,
       }),
@@ -70,7 +70,7 @@ describe('assertSimpleIdentifier', () => {
     expect(assertSimpleIdentifier(name, 'name')).toBe(name);
   });
 
-  it.each(['', 'a.b', 'a b', 'x;y()', '1abc', 'a-b'])('rejects %p', (name) => {
+  it.each(['', 'a.b', 'a b', 'x;y()', '1abc', 'a-b', 'class', 'default'])('rejects %p', (name) => {
     expect(() => assertSimpleIdentifier(name, 'name')).toThrow(InvalidInputError);
   });
 });
@@ -87,6 +87,21 @@ describe('storage field record access', () => {
     const output = renderUpdateForm(renameField(form, 'imgKeys', name));
     expect(output).toContain(`productRecord["${name}"]`);
     expect(identifierNames(output)).not.toContain('zzMarker');
+  });
+
+  it('uses element access on the array branch when the field is an array in the data model', () => {
+    const name = 'img keys';
+    const dataSchema = getGenericFromDataStore(load('datastore/product'));
+    const product: any = dataSchema.models.Product;
+    product.fields[name] = product.fields.imgKeys;
+    delete product.fields.imgKeys;
+    const output = renderUpdateForm(renameField(form, 'imgKeys', name), dataSchema);
+    expect(output).toContain(`productRecord["${name}"].map(`);
+  });
+
+  it('keeps a dot-path name as a nested read', () => {
+    const output = renderUpdateForm(renameField(form, 'imgKeys', 'a.b'));
+    expect(output).toContain('productRecord.a.b');
   });
 });
 

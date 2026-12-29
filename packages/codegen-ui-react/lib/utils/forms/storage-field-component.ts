@@ -346,7 +346,8 @@ export const renderStorageFieldComponent = (
             factory.createIdentifier(componentName),
           );
 
-    // Field names that are not identifier paths are read with element access, like errorKey above.
+    // The record is a nested object, so a dot-path name stays a nested read (`record.a.b`), unlike errorKey,
+    // which reads the flat key in `errors`. Any other name that is not an identifier uses element access.
     const recordFieldAccess = IDENTIFIER_PATH_RE.test(componentName)
       ? factory.createPropertyAccessExpression(
           factory.createIdentifier(lowerCaseDataTypeNameRecord),
