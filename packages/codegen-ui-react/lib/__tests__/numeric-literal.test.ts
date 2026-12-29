@@ -46,6 +46,7 @@ describe('buildNumericLiteral', () => {
     ['-3', '-3'],
     [' 12 ', '12'],
     [42, '42'],
+    ['-0', '-0'],
   ])('emits %p as %p', (input, expected) => {
     expect(print(buildNumericLiteral(input, 'value'))).toBe(expected);
   });
@@ -60,6 +61,7 @@ describe('buildNumericLiteral', () => {
   it('rejects non-string, non-number input', () => {
     expect(() => buildNumericLiteral({} as any, 'value')).toThrow(InvalidInputError);
     expect(() => buildNumericLiteral(null as any, 'value')).toThrow(InvalidInputError);
+    expect(() => buildNumericLiteral(Symbol('x') as any, 'value')).toThrow(InvalidInputError);
   });
 });
 
@@ -81,6 +83,11 @@ describe('validation numValues', () => {
   it('renders numeric values', () => {
     const output = print(createValidationExpression([{ type: 'GreaterThanNum', numValues: [3, 5] } as any]));
     expect(output).toContain('numValues: [3, 5]');
+  });
+
+  it('renders negative, decimal and string-typed values', () => {
+    const output = print(createValidationExpression([{ type: 'GreaterThanNum', numValues: [-3, 1.5, '2'] } as any]));
+    expect(output).toContain('numValues: [-3, 1.5, 2]');
   });
 
   it('rejects values that are not numbers', () => {

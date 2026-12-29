@@ -25,10 +25,10 @@ export const buildNumericLiteral = (
   value: string | number,
   context: string,
 ): NumericLiteral | PrefixUnaryExpression => {
-  const parsed = typeof value === 'string' && value.trim() === '' ? NaN : Number(value);
   if (typeof value !== 'string' && typeof value !== 'number') {
-    throw new InvalidInputError(`${context} is not a valid number`);
+    throw new InvalidInputError(`${context} is not a valid number: ${String(value)}`);
   }
+  const parsed = typeof value === 'string' && value.trim() === '' ? NaN : Number(value);
   if (!Number.isFinite(parsed)) {
     throw new InvalidInputError(`${context} is not a valid number: ${JSON.stringify(value)}`);
   }
