@@ -15,7 +15,7 @@
  */
 
 import { factory, Identifier, StringLiteral } from 'typescript';
-import { InvalidInputError } from '@aws-amplify/codegen-ui';
+import { InvalidInputError, reservedWords } from '@aws-amplify/codegen-ui';
 
 /**
  * Matches a simple JS identifier -- no dot-paths, no computed access.
@@ -59,6 +59,20 @@ export const escapeIdentifierPath = (value: string): string => (IDENTIFIER_PATH_
  */
 export const assertIdentifierPath = (value: string, context: string): string => {
   if (!IDENTIFIER_PATH_RE.test(value)) {
+    throw new InvalidInputError(`${context} is not a valid identifier: ${JSON.stringify(value)}`);
+  }
+  return value;
+};
+
+const RESERVED_WORDS = new Set<string>(reservedWords);
+
+/**
+ * Validates a schema-supplied name that is emitted as a simple identifier, such as
+ * an import name or a type name, where neither a dot-path nor a literal form fits.
+ * Reserved words are rejected as well, because they cannot be import or type names.
+ */
+export const assertSimpleIdentifier = (value: string, context: string): string => {
+  if (typeof value !== 'string' || !SIMPLE_JS_IDENTIFIER_RE.test(value) || RESERVED_WORDS.has(value)) {
     throw new InvalidInputError(`${context} is not a valid identifier: ${JSON.stringify(value)}`);
   }
   return value;
