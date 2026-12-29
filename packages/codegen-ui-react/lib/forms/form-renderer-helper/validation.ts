@@ -23,6 +23,7 @@ import {
   PropertyAssignment,
 } from 'typescript';
 import { FieldValidationConfiguration, ValidationTypes, isValidVariableName } from '@aws-amplify/codegen-ui';
+import { buildNumericLiteral } from '../../utils/numeric-literal';
 
 export const createValidationExpression = (validationRules: FieldValidationConfiguration[] = []): Expression => {
   const validateExpressions = validationRules.map<ObjectLiteralExpression>((rule) => {
@@ -57,7 +58,7 @@ export const createValidationExpression = (validationRules: FieldValidationConfi
         factory.createPropertyAssignment(
           factory.createIdentifier('numValues'),
           factory.createArrayLiteralExpression(
-            rule.numValues.map((value) => factory.createNumericLiteral(value)),
+            rule.numValues.map((value) => buildNumericLiteral(value, 'numValues')),
             false,
           ),
         ),
