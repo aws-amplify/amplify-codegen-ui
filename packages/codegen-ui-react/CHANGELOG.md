@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.20.9](https://github.com/aws-amplify/amplify-codegen-ui/compare/v2.20.8...v2.20.9) (2026-12-30)
+
+### Bug Fixes
+
+- **codegen-ui-react:** handle storage field names and view model names that are not identifiers ([#1217](https://github.com/aws-amplify/amplify-codegen-ui/issues/1217)) ([b900914](https://github.com/aws-amplify/amplify-codegen-ui/commit/b9009149913a0886c12e0c22badff6eae3f05df2))
+- **codegen-ui-react:** validate numeric default values and validation values before emitting them ([#1216](https://github.com/aws-amplify/amplify-codegen-ui/issues/1216)) ([927cc83](https://github.com/aws-amplify/amplify-codegen-ui/commit/927cc835141f801a97f72d2f1d054279365cc20a))
+
 ## [2.20.8](https://github.com/aws-amplify/amplify-codegen-ui/compare/v2.20.7...v2.20.8) (2026-11-09)
 
 ### Bug Fixes

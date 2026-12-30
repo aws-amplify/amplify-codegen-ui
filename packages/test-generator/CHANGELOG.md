@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.20.9](https://github.com/aws-amplify/amplify-codegen-ui/compare/v2.20.8...v2.20.9) (2026-12-30)
+
+**Note:** Version bump only for package @aws-amplify/codegen-ui-test-generator
+
 ## [2.20.8](https://github.com/aws-amplify/amplify-codegen-ui/compare/v2.20.7...v2.20.8) (2026-11-09)
 
 **Note:** Version bump only for package @aws-amplify/codegen-ui-test-generator
